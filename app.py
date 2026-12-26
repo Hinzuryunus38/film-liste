@@ -2,6 +2,7 @@ from datetime import date
 from typing import TypedDict
 
 from flask import Flask, jsonify, request
+from werkzeug.exceptions import HTTPException
 
 from db import get_db, init_app as init_db_app, init_db
 
@@ -48,6 +49,15 @@ def create_app(config: dict | None = None) -> Flask:
 
     app.json.ensure_ascii = False
     app.json.sort_keys = False
+
+    @app.errorhandler(HTTPException)
+    def handle_http_error(error: HTTPException):
+        return jsonify({"hata": error.description}), error.code
+
+    @app.errorhandler(Exception)
+    def handle_unexpected_error(error: Exception):
+        app.logger.exception("Beklenmeyen uygulama hatası")
+        return jsonify({"hata": "Beklenmeyen bir sunucu hatası oluştu"}), 500
 
     init_db_app(app)
     with app.app_context():
@@ -112,7 +122,7 @@ def create_app(config: dict | None = None) -> Flask:
             ).fetchall()
         return jsonify([dict(row) for row in rows])
 
-    @app.get("/api/filmler/<int:film_id>")
+    @app.get("/api/filmler/<int(min=1,max=9223372036854775807):film_id>")
     def get_film(film_id: int):
         film = get_db().execute(
             "SELECT * FROM film WHERE id = ?",
@@ -143,7 +153,7 @@ def create_app(config: dict | None = None) -> Flask:
         ).fetchone()
         return jsonify(dict(film)), 201
 
-    @app.put("/api/filmler/<int:film_id>")
+    @app.put("/api/filmler/<int(min=1,max=9223372036854775807):film_id>")
     def update_film(film_id: int):
         film_data = validate_film_data()
         if isinstance(film_data, str):
@@ -173,7 +183,7 @@ def create_app(config: dict | None = None) -> Flask:
         ).fetchone()
         return jsonify(dict(film))
 
-    @app.delete("/api/filmler/<int:film_id>")
+    @app.delete("/api/filmler/<int(min=1,max=9223372036854775807):film_id>")
     def delete_film(film_id: int):
         connection = get_db()
         cursor = connection.execute(

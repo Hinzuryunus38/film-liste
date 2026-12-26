@@ -1,8 +1,10 @@
+import logging
 from datetime import date
 
 import pytest
 
 from app import create_app
+from db import get_db
 
 
 @pytest.fixture
@@ -119,3 +121,56 @@ def test_put_and_delete_return_json_404_for_missing_film(client):
     assert "hata" in put_response.get_json()
     assert delete_response.status_code == 404
     assert "hata" in delete_response.get_json()
+
+
+@pytest.mark.parametrize(
+    ("method", "path", "status_code"),
+    [
+        ("get", "/bilinmeyen-yol", 404),
+        ("post", "/", 405),
+        ("get", "/api/filmler/9223372036854775808", 404),
+    ],
+)
+def test_http_errors_are_json(client, method, path, status_code):
+    response = getattr(client, method)(path)
+
+    assert response.status_code == status_code
+    assert response.is_json
+    assert "hata" in response.get_json()
+
+
+def test_unexpected_error_is_logged_and_details_are_hidden(client, caplog):
+    def raise_unexpected_error():
+        raise RuntimeError("secret internal detail")
+
+    client.application.add_url_rule(
+        "/test-error",
+        view_func=raise_unexpected_error,
+    )
+
+    with caplog.at_level(logging.ERROR):
+        response = client.get("/test-error")
+
+    assert response.status_code == 500
+    assert response.get_json() == {"hata": "Beklenmeyen bir sunucu hatası oluştu"}
+    assert "secret internal detail" not in response.get_data(as_text=True)
+    assert "secret internal detail" in caplog.text
+
+
+def test_connection_is_closed_if_sqlite_function_registration_fails(client, monkeypatch):
+    class FailingConnection:
+        closed = False
+
+        def create_function(self, *_args):
+            raise RuntimeError("registration failed")
+
+        def close(self):
+            self.closed = True
+
+    connection = FailingConnection()
+    monkeypatch.setattr("db.sqlite3.connect", lambda _database: connection)
+
+    with client.application.app_context(), pytest.raises(RuntimeError):
+        get_db()
+
+    assert connection.closed
