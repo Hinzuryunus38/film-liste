@@ -119,6 +119,9 @@ def test_t10_root_returns_api_name_and_endpoint_list(client):
     response = client.get("/")
 
     assert response.status_code == 200
+    assert b'"/api/filmler/<film_id>"' in response.data
+    assert b"\\u003C" not in response.data
+    assert b"\\u003E" not in response.data
     body = response.get_json()
     assert body["api_adi"] == "Film Listesi API"
     assert isinstance(body["endpointler"], list)

@@ -1,3 +1,4 @@
+import json
 from datetime import date
 from typing import TypedDict
 
@@ -65,43 +66,50 @@ def create_app(config: dict | None = None) -> Flask:
 
     @app.get("/")
     def index():
-        return jsonify(
-            {
-                "api_adi": "Film Listesi API",
-                "aciklama": "İzlenen veya izlenmek istenen filmleri listeleme API'si.",
-                "endpointler": [
-                    {
-                        "yontem": "GET",
-                        "yol": "/",
-                        "aciklama": "API bilgilerini ve endpoint listesini döndürür.",
-                    },
-                    {
-                        "yontem": "GET",
-                        "yol": "/api/filmler",
-                        "aciklama": "Filmleri listeler; q parametresiyle başlıkta arar.",
-                    },
-                    {
-                        "yontem": "GET",
-                        "yol": "/api/filmler/<film_id>",
-                        "aciklama": "Belirtilen ID'ye sahip filmi döndürür.",
-                    },
-                    {
-                        "yontem": "POST",
-                        "yol": "/api/filmler",
-                        "aciklama": "Yeni bir film kaydı oluşturur.",
-                    },
-                    {
-                        "yontem": "PUT",
-                        "yol": "/api/filmler/<film_id>",
-                        "aciklama": "Belirtilen film kaydını tamamen günceller.",
-                    },
-                    {
-                        "yontem": "DELETE",
-                        "yol": "/api/filmler/<film_id>",
-                        "aciklama": "Belirtilen film kaydını siler.",
-                    },
-                ],
-            }
+        response_data = {
+            "api_adi": "Film Listesi API",
+            "aciklama": "İzlenen veya izlenmek istenen filmleri listeleme API'si.",
+            "endpointler": [
+                {
+                    "yontem": "GET",
+                    "yol": "/",
+                    "aciklama": "API bilgilerini ve endpoint listesini döndürür.",
+                },
+                {
+                    "yontem": "GET",
+                    "yol": "/api/filmler",
+                    "aciklama": "Filmleri listeler; q parametresiyle başlıkta arar.",
+                },
+                {
+                    "yontem": "GET",
+                    "yol": "/api/filmler/<film_id>",
+                    "aciklama": "Belirtilen ID'ye sahip filmi döndürür.",
+                },
+                {
+                    "yontem": "POST",
+                    "yol": "/api/filmler",
+                    "aciklama": "Yeni bir film kaydı oluşturur.",
+                },
+                {
+                    "yontem": "PUT",
+                    "yol": "/api/filmler/<film_id>",
+                    "aciklama": "Belirtilen film kaydını tamamen günceller.",
+                },
+                {
+                    "yontem": "DELETE",
+                    "yol": "/api/filmler/<film_id>",
+                    "aciklama": "Belirtilen film kaydını siler.",
+                },
+            ],
+        }
+        return app.response_class(
+            json.dumps(
+                response_data,
+                ensure_ascii=False,
+                sort_keys=False,
+                separators=(",", ":"),
+            ),
+            mimetype="application/json",
         )
 
     @app.get("/api/filmler")
