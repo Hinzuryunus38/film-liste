@@ -6,8 +6,12 @@ içindeki test kontrollerine göre kaydedilmiştir.
 Son çalıştırma çıktısı:
 
 ```text
-.................................................
-49 passed in 0.45s
+platform linux -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspaces/film-liste
+configfile: pytest.ini
+collected 49 items
+...
+49 passed in 0.48s
 ```
 
 | No | Test girdisi | Beklenen sonuç | Gerçekleşen sonuç | Durum |
@@ -21,4 +25,4 @@ Son çalıştırma çıktısı:
 | T7 | İki film ekleyip `?q=dArK` araması | `200`; yalnızca eşleşen başlık | `200`; sonuç listesi yalnızca `The Dark Knight` başlığını içerdi. | Geçti |
 | T8 | Aynı `tmp_path` veritabanıyla uygulamayı yeniden oluşturma | Önceki kayıt korunmalı | İkinci uygulamanın liste yanıtı `Kalıcı Film` kaydını içerdi. | Geçti |
 | T9 | Bozuk JSON gövdesiyle POST | `400` ve JSON hata alanı | `400`; yanıt JSON'unda `hata` alanı bulundu. | Geçti |
-| T10 | `GET /` | `200`; API adı ve endpoint listesi | `200`; `Film Listesi API` adı ve boş olmayan endpoint listesi kontrol edildi. | Geçti |
+| T10 | `GET /` | `200`; API adı ve endpoint listesi | `200`; `Film Listesi API`, boş olmayan endpoint listesi ve `<film_id>` yolunun ham yanıtta korunması kontrol edildi. | Geçti |

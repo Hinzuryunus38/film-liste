@@ -40,7 +40,7 @@ bağlanmaz.
 
 | Yöntem | Yol | Açıklama | Başarı kodları | Hata kodları |
 |---|---|---|---|---|
-| `GET` | `/` | API adını, açıklamasını ve endpoint listesini döndürür. | `200` | — |
+| `GET` | `/` | API adını, açıklamasını ve endpoint listesini döndürür. | `200` | `500` |
 | `GET` | `/api/filmler` | Film listesini döndürür. İsteğe bağlı `q` parametresiyle başlıkta büyük/küçük harf duyarsız arama yapar. | `200` | `500` |
 | `GET` | `/api/filmler/<film_id>` | ID'ye göre tek film getirir. | `200` | `404`, `500` |
 | `POST` | `/api/filmler` | Yeni film oluşturur. `baslik` ve `yonetmen` zorunludur; `yapim_yili` isteğe bağlıdır. | `201` | `400`, `500` |
@@ -49,7 +49,8 @@ bağlanmaz.
 
 Hata yanıtları `{"hata": "açıklama"}` biçimindedir. Geçersiz JSON ve alanlar
 `400`, bulunmayan film `404` döndürür. Beklenmeyen sunucu hataları ayrıntı
-sızdırmadan `500` yanıtı verir.
+sızdırmadan `500` yanıtı verir. Ana sayfa yanıtındaki endpoint yollarında
+`<` ve `>` karakterleri JSON içinde olduğu gibi korunur.
 
 Film alanları:
 
